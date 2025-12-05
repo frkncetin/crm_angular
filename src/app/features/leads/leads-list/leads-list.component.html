@@ -1,0 +1,259 @@
+<div class="leads-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Potansiyel Müşteriler (Lead)</h1>
+      <p class="page-subtitle">{{ filteredLeads.length }} lead</p>
+    </div>
+    <a [routerLink]="['/leads/create']" class="btn btn-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Yeni Lead Ekle</span>
+    </a>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label>Arama</label>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="applyFilters()"
+        placeholder="İsim, email veya şirket ara..."
+        class="filter-input"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label>Durum</label>
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="applyFilters()" class="filter-select">
+        <option value="">Tüm Durumlar</option>
+        @for (status of leadStatuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Kaynak</label>
+      <select [(ngModel)]="selectedSource" (ngModelChange)="applyFilters()" class="filter-select">
+        <option value="">Tüm Kaynaklar</option>
+        @for (source of leadSources; track source) {
+          <option [value]="source">{{ sourceLabels[source] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Puan Kategorisi</label>
+      <select [(ngModel)]="selectedScoreCategory" (ngModelChange)="applyFilters()" class="filter-select">
+        <option value="">Tüm Puanlar</option>
+        @for (score of leadScores; track score) {
+          <option [value]="score">{{ scoreLabels[score] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="checkbox-label">
+        <input 
+          type="checkbox" 
+          [(ngModel)]="showUnassignedOnly" 
+          (ngModelChange)="applyFilters()"
+        />
+        <span>Sadece Atanmamış</span>
+      </label>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>Lead'ler yükleniyor...</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 8V12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  @if (!loading && !error && filteredLeads.length === 0 && leads.length === 0) {
+    <div class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23 21V19C22.9993 18.1137 22.7044 17.2528 22.1614 16.5523C21.6184 15.8519 20.8581 15.3516 20 15.13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 3.13C16.8604 3.35031 17.623 3.85071 18.1676 4.55232C18.7122 5.25392 19.0078 6.11683 19.0078 7.005C19.0078 7.89318 18.7122 8.75608 18.1676 9.45769C17.623 10.1593 16.8604 10.6597 16 10.88" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Henüz Lead Yok</h3>
+      <p>İlk lead'inizi ekleyerek başlayın</p>
+      <a [routerLink]="['/leads/create']" class="btn btn-primary">Yeni Lead Ekle</a>
+    </div>
+  }
+
+  @if (!loading && !error && filteredLeads.length === 0 && leads.length > 0) {
+    <div class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/>
+        <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h3>Sonuç Bulunamadı</h3>
+      <p>Filtreleri değiştirerek tekrar deneyin</p>
+    </div>
+  }
+
+  @if (!loading && !error && filteredLeads.length > 0) {
+    <div class="table-container">
+      <table class="leads-table">
+        <thead>
+          <tr>
+            <th>Puan</th>
+            <th>Lead Bilgileri</th>
+            <th>Şirket / Pozisyon</th>
+            <th>İletişim</th>
+            <th>Kaynak</th>
+            <th>Durum</th>
+            <th>Sahip</th>
+            <th>İlk Temas</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lead of filteredLeads; track lead.id) {
+            <tr>
+              <td>
+                <div class="score-container">
+                  <div class="score-bar-wrapper">
+                    <div 
+                      class="score-bar" 
+                      [style.width]="getScoreBarWidth(lead.score)"
+                      [style.background]="scoreColors[lead.score_category]"
+                    ></div>
+                  </div>
+                  <div class="score-text">
+                    <strong>{{ lead.score }}</strong>/100
+                  </div>
+                  <span 
+                    class="score-badge"
+                    [style.color]="scoreColors[lead.score_category]"
+                    [style.background]="scoreBgColors[lead.score_category]"
+                  >
+                    {{ scoreLabels[lead.score_category] }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="lead-info">
+                  <strong>{{ lead.full_name }}</strong>
+                  <span class="lead-id">#{{ lead.id }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="company-info">
+                  @if (lead.company_name) {
+                    <div class="company-name">{{ lead.company_name }}</div>
+                  }
+                  @if (lead.job_title) {
+                    <div class="job-title">{{ lead.job_title }}</div>
+                  }
+                  @if (!lead.company_name && !lead.job_title) {
+                    <span class="text-muted">-</span>
+                  }
+                </div>
+              </td>
+              <td>
+                <div class="contact-info">
+                  <div class="email">📧 {{ lead.email }}</div>
+                  @if (lead.phone) {
+                    <div class="phone">📞 {{ lead.phone }}</div>
+                  }
+                </div>
+              </td>
+              <td>
+                <span class="source-badge">
+                  {{ sourceLabels[lead.source] }}
+                </span>
+              </td>
+              <td>
+                <span 
+                  class="status-badge"
+                  [style.background]="statusColors[lead.status]"
+                >
+                  {{ statusLabels[lead.status] }}
+                </span>
+              </td>
+              <td>
+                @if (lead.owner) {
+                  <span class="owner-badge">{{ lead.owner.full_name }}</span>
+                } @else {
+                  <span class="unassigned-badge">Atanmamış</span>
+                }
+              </td>
+              <td>
+                <span class="date-text">{{ formatDate(lead.first_contact_date) }}</span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a 
+                    [routerLink]="['/leads', lead.id]" 
+                    class="action-btn view-btn"
+                    title="Detay"
+                  >
+                    👁️
+                  </a>
+                  
+                  @if (canQualify(lead)) {
+                    <button 
+                      (click)="qualifyLead(lead)"
+                      class="action-btn qualify-btn"
+                      title="Kalifiye Et (+20 puan)"
+                    >
+                      ✓
+                    </button>
+                  }
+                  
+                  @if (canDisqualify(lead)) {
+                    <button 
+                      (click)="disqualifyLead(lead)"
+                      class="action-btn disqualify-btn"
+                      title="Diskalifiye Et"
+                    >
+                      ✗
+                    </button>
+                  }
+                  
+                  @if (canConvert(lead)) {
+                    <a 
+                      [routerLink]="['/leads', lead.id]"
+                      [queryParams]="{action: 'convert'}"
+                      class="action-btn convert-btn"
+                      title="Müşteriye Dönüştür"
+                    >
+                      🔄
+                    </a>
+                  }
+                  
+                  <button 
+                    (click)="deleteLead(lead)"
+                    class="action-btn delete-btn"
+                    title="Sil"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

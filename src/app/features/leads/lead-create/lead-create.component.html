@@ -1,0 +1,269 @@
+<div class="create-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Yeni Lead Ekle</h1>
+      <p class="page-subtitle">Potansiyel müşteri bilgilerini doldurun</p>
+    </div>
+    <a [routerLink]="['/leads']" class="back-button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Geri Dön
+    </a>
+  </div>
+
+  @if (success) {
+    <div class="success-message">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 11.08V12C21.9988 14.1564 21.3005 16.2547 20.0093 17.9818C18.7182 19.709 16.9033 20.9725 14.8354 21.5839C12.7674 22.1953 10.5573 22.1219 8.53447 21.3746C6.51168 20.6273 4.78465 19.2461 3.61096 17.4371C2.43727 15.628 1.87979 13.4881 2.02168 11.3363C2.16356 9.18455 2.99721 7.13631 4.39828 5.49706C5.79935 3.85781 7.69279 2.71537 9.79619 2.24013C11.8996 1.7649 14.1003 1.98232 16.07 2.85999" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 4L12 14.01L9 11.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Lead başarıyla oluşturuldu! Otomatik puanlama yapıldı. Yönlendiriliyorsunuz...</span>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error-message">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 8V12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <div class="form-container">
+    <form [formGroup]="leadForm" (ngSubmit)="onSubmit()">
+      <div class="form-section">
+        <h3 class="section-title">👤 Kişisel Bilgiler</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="first_name" class="form-label">
+              Ad <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="first_name"
+              formControlName="first_name"
+              class="form-input"
+              [class.error]="hasError('first_name')"
+              placeholder="Mehmet"
+            />
+            @if (hasError('first_name')) {
+              <span class="error-text">{{ getErrorMessage('first_name') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="last_name" class="form-label">
+              Soyad <span class="required">*</span>
+            </label>
+            <input
+              type="text"
+              id="last_name"
+              formControlName="last_name"
+              class="form-input"
+              [class.error]="hasError('last_name')"
+              placeholder="Kaya"
+            />
+            @if (hasError('last_name')) {
+              <span class="error-text">{{ getErrorMessage('last_name') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">
+              E-posta <span class="required">*</span>
+            </label>
+            <input
+              type="email"
+              id="email"
+              formControlName="email"
+              class="form-input"
+              [class.error]="hasError('email')"
+              placeholder="mehmet.kaya@example.com"
+            />
+            @if (hasError('email')) {
+              <span class="error-text">{{ getErrorMessage('email') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="phone" class="form-label">
+              Telefon
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              formControlName="phone"
+              class="form-input"
+              [class.error]="hasError('phone')"
+              placeholder="+905551234567 veya 05551234567"
+            />
+            @if (hasError('phone')) {
+              <span class="error-text">{{ getErrorMessage('phone') }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">🏢 Şirket Bilgileri</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="company_name" class="form-label">
+              Şirket Adı
+            </label>
+            <input
+              type="text"
+              id="company_name"
+              formControlName="company_name"
+              class="form-input"
+              [class.error]="hasError('company_name')"
+              placeholder="Tech Corp A.Ş."
+            />
+            @if (hasError('company_name')) {
+              <span class="error-text">{{ getErrorMessage('company_name') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="job_title" class="form-label">
+              Pozisyon
+            </label>
+            <input
+              type="text"
+              id="job_title"
+              formControlName="job_title"
+              class="form-input"
+              [class.error]="hasError('job_title')"
+              placeholder="CTO, Genel Müdür, vb."
+            />
+            @if (hasError('job_title')) {
+              <span class="error-text">{{ getErrorMessage('job_title') }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">📊 Lead Bilgileri</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="source" class="form-label">
+              Kaynak <span class="required">*</span>
+            </label>
+            <select
+              id="source"
+              formControlName="source"
+              class="form-input"
+              [class.error]="hasError('source')"
+            >
+              @for (source of leadSources; track source) {
+                <option [value]="source">{{ sourceLabels[source] }}</option>
+              }
+            </select>
+            @if (hasError('source')) {
+              <span class="error-text">{{ getErrorMessage('source') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="first_contact_date" class="form-label">
+              İlk Temas Tarihi <span class="required">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              id="first_contact_date"
+              formControlName="first_contact_date"
+              class="form-input"
+              [class.error]="hasError('first_contact_date')"
+            />
+            @if (hasError('first_contact_date')) {
+              <span class="error-text">{{ getErrorMessage('first_contact_date') }}</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="owner_id" class="form-label">
+              Sahip (Lead Sorumlusu)
+            </label>
+            @if (loadingManagers) {
+              <div class="select-loading">
+                <span class="spinner-small"></span>
+                <span>Yükleniyor...</span>
+              </div>
+            } @else {
+              <select
+                id="owner_id"
+                formControlName="owner_id"
+                class="form-input"
+                [class.error]="hasError('owner_id')"
+              >
+                <option value="">Sahip Seçin (Opsiyonel)</option>
+                @for (manager of accountManagers; track manager.id) {
+                  <option [value]="manager.id">{{ manager.full_name }}</option>
+                }
+              </select>
+            }
+            @if (hasError('owner_id')) {
+              <span class="error-text">{{ getErrorMessage('owner_id') }}</span>
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label for="description" class="form-label">
+              Açıklama / Notlar
+            </label>
+            <textarea
+              id="description"
+              formControlName="description"
+              class="form-input"
+              [class.error]="hasError('description')"
+              placeholder="Lead hakkında detaylı bilgi, ihtiyaçlar, ilgi alanları..."
+              rows="3"
+              maxlength="500"
+            ></textarea>
+            @if (hasError('description')) {
+              <span class="error-text">{{ getErrorMessage('description') }}</span>
+            }
+            <div class="char-count">
+              {{ leadForm.get('description')?.value?.length || 0 }} / 500 karakter
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 16V12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12 8H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <strong>Otomatik Puanlama:</strong> Lead oluşturulduğunda kaynak, iletişim bilgileri, şirket bilgisi ve açıklama detayına göre otomatik olarak 0-100 arası puan hesaplanır.
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" [routerLink]="['/leads']" class="btn btn-secondary" [disabled]="loading">
+          İptal
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner-small"></span>
+            <span>Kaydediliyor...</span>
+          } @else {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H16L21 8V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 21V13H7V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M7 3V8H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Kaydet</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,195 @@
+<div class="customers-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Bireysel Müşteriler</h1>
+      <p class="page-subtitle">Toplam {{ filteredCustomers.length }} müşteri ({{ totalCustomers }} toplam)</p>
+    </div>
+    <a [routerLink]="['/customers/create']" class="add-button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Yeni Müşteri
+    </a>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label class="filter-label">
+        <input type="checkbox" [(ngModel)]="showActiveOnly" (change)="onActiveFilterChange()" />
+        <span>Sadece Aktif Müşteriler</span>
+      </label>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Arama</label>
+      <input 
+        type="text" 
+        class="filter-input"
+        placeholder="Ad, Soyad, E-posta, TC..." 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onFilterChange()" 
+      />
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Sektör</label>
+      <select class="filter-select" [(ngModel)]="selectedSector" (change)="onFilterChange()">
+        <option value="">Tümü</option>
+        @for (sector of sectors; track sector) {
+          <option [value]="sector">{{ sectorLabels[sector] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Önem Seviyesi</label>
+      <select class="filter-select" [(ngModel)]="selectedImportanceLevel" (change)="onFilterChange()">
+        <option value="">Tümü</option>
+        @for (level of importanceLevels; track level) {
+          <option [value]="level">{{ importanceLevelLabels[level] }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Müşteriler yükleniyor...</p>
+    </div>
+  }
+
+  @if (error) {
+    <div class="error-message">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+        <path d="M12 8V12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12 16H12.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  @if (!loading && !error && filteredCustomers.length > 0) {
+    <div class="table-container">
+      <table class="customers-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>E-posta</th>
+            <th>Telefon</th>
+            <th>Sektör</th>
+            <th>Önem</th>
+            <th>Durum</th>
+            <th>Sorumlu</th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of filteredCustomers; track customer.id) {
+            <tr>
+              <td class="customer-id">{{ customer.id }}</td>
+              <td class="customer-name">{{ customer.first_name }}</td>
+              <td class="customer-name">{{ customer.last_name }}</td>
+              <td class="customer-email">{{ customer.email }}</td>
+              <td>{{ isIndividualCustomer(customer) && customer.phone ? customer.phone : '-' }}</td>
+              <td>
+                @if (isIndividualCustomer(customer) && customer.sector) {
+                  <span class="sector-badge">{{ getSectorLabel(customer.sector) }}</span>
+                } @else {
+                  <span class="no-data">-</span>
+                }
+              </td>
+              <td>
+                @if (isIndividualCustomer(customer) && customer.importance_level) {
+                  <span 
+                    class="importance-badge" 
+                    [style.background-color]="getImportanceLevelColor(customer.importance_level)"
+                  >
+                    {{ getImportanceLevelLabel(customer.importance_level) }}
+                  </span>
+                } @else {
+                  <span class="no-data">-</span>
+                }
+              </td>
+              <td>
+                @if (isIndividualCustomer(customer)) {
+                  <span [class]="customer.is_active ? 'status-badge active' : 'status-badge inactive'">
+                    {{ customer.is_active ? 'Aktif' : 'Pasif' }}
+                  </span>
+                } @else {
+                  <span class="status-badge active">Aktif</span>
+                }
+              </td>
+              <td class="customer-manager">
+                @if (customer.account_manager) {
+                  <span class="manager-badge">{{ customer.account_manager.full_name }}</span>
+                } @else {
+                  <span class="no-manager">-</span>
+                }
+              </td>
+              <td class="actions-cell">
+                <div class="action-buttons">
+                  <button 
+                    class="action-btn view-btn" 
+                    title="Görüntüle"
+                    [routerLink]="['/customers', customer.id]"
+                  >
+                    👁️
+                  </button>
+                  <button 
+                    class="action-btn edit-btn" 
+                    title="Düzenle"
+                    [routerLink]="['/customers', customer.id, 'edit']"
+                  >
+                    ✏️
+                  </button>
+                  @if (isIndividualCustomer(customer)) {
+                    <button 
+                      class="action-btn toggle-btn" 
+                      [title]="customer.is_active ? 'Pasife Al' : 'Aktif Et'"
+                      (click)="toggleCustomerStatus(customer)"
+                    >
+                      {{ customer.is_active ? '🔴' : '🟢' }}
+                    </button>
+                    <button 
+                      class="action-btn delete-btn" 
+                      title="Sil"
+                      (click)="deleteCustomer(customer.id)"
+                    >
+                      🗑️
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!loading && !error && filteredCustomers.length === 0 && customers.length === 0) {
+    <div class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9 11C11.2091 11 13 9.20914 13 7C13 4.79086 11.2091 3 9 3C6.79086 3 5 4.79086 5 7C5 9.20914 6.79086 11 9 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Henüz müşteri bulunmuyor</h3>
+      <p>Sistemde kayıtlı müşteri bulunmamaktadır.</p>
+    </div>
+  }
+
+  @if (!loading && !error && filteredCustomers.length === 0 && customers.length > 0) {
+    <div class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h3>Arama sonucu bulunamadı</h3>
+      <p>Filtrelere uygun müşteri bulunmamaktadır.</p>
+    </div>
+  }
+</div>
